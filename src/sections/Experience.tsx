@@ -52,16 +52,20 @@ export default function Experience() {
                   {entry.organization} · {experienceTypeLabel[entry.type]}
                 </p>
 
-                <p className="mt-4 max-w-[62ch] text-primary text-pretty">{entry.summary}</p>
+                <p className="mt-4 max-w-[62ch] text-primary text-pretty md:text-justify md:hyphens-auto">
+                  {entry.summary}
+                </p>
 
-                <ul className="mt-4 list-disc space-y-1.5 pl-5 text-muted marker:text-edge">
+                <ul className="mt-4 list-disc space-y-1.5 pl-5 text-muted marker:text-edge md:text-justify md:hyphens-auto">
                   {entry.highlights.map((highlight) => (
                     <li key={highlight.slice(0, 32)}>{highlight}</li>
                   ))}
                 </ul>
 
                 {entry.stack && (
-                  <p className="mt-4 text-sm text-primary">{entry.stack.join(' · ')}</p>
+                  <p className="mt-4 text-sm text-primary md:text-justify md:hyphens-auto">
+                    {entry.stack.join(' · ')}
+                  </p>
                 )}
               </div>
             </li>

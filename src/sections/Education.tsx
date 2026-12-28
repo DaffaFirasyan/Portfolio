@@ -131,13 +131,13 @@ export default function Education() {
       {education.map((e) => (
         <div key={e.id}>
           <h3 className="text-2xl font-medium tracking-[-0.02em] text-primary text-balance">{e.degree}</h3>
-          <p className="mt-0.5 text-sm text-muted">
+          <p className="mt-0.5 text-sm text-muted md:text-justify md:hyphens-auto">
             {e.institution}
             {` · ${e.startYear} — ${e.endYear === 'present' ? t.present : e.endYear}`}
             {e.gpa ? ` · ${t.gpaLabel}: ${e.gpa}` : ''}
           </p>
           {e.highlights && (
-            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted marker:text-edge">
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted marker:text-edge md:text-justify md:hyphens-auto">
               {e.highlights.map((h) => (
                 <li key={h.slice(0, 32)}>{h}</li>
               ))}

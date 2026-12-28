@@ -138,7 +138,7 @@ The reading layer stays quiet on purpose: hairlines instead of boxes, no cards, 
 - Reading: twelve-column grid, 1120px measure, title in the left four columns, evidence in the right eight.
 - Hairlines (1px, edge colour) carry structure. The `.plate` frame keeps crosshair corners as star-chart registration marks.
 - One accent (amber by night, burnt amber by day), always semantic.
-- Fraunces for the name and section titles, Geist for reading, JetBrains Mono for labels, coordinates, region names and the machine line.
+- Fraunces for the name and section titles, Geist for reading, JetBrains Mono for labels, coordinates and region names.
 - Motion is CSS plus one canvas loop; every moving thing has a still state.
 
 ## Colors
@@ -179,10 +179,10 @@ A deep night-blue ground with pale lavender ink and a single warm star, inverted
 - **Title** (500, 1.125rem to 1.5rem): project and paper titles in Geist.
 - **Lead** (400, 1.25rem to 1.5rem): hero role line and the About opening statement, capped near 40ch. In the overview the role line is 1.125rem, 1.5rem from `md`.
 - **Body** (400, 1rem, 1.5): reading text, 62ch maximum; secondary paragraphs in muted.
-- **Label** (400, 0.75rem, 0.14em tracking, uppercase, mono): credit-row labels, stamp captions, region-label buttons, the map hint line; the passport chip (without uppercase), the machine line (no tracking).
+- **Label** (400, 0.75rem, 0.14em tracking, uppercase, mono): credit-row labels, stamp captions, region-label buttons, the map hint line; the passport chip (without uppercase).
 
 ### Named Rules
-**The Clerk's Hand Rule.** Mono is for data: labels, coordinates, counts, region names, the machine line. It is never used for headings or running text.
+**The Clerk's Hand Rule.** Mono is for data: labels, coordinates, counts, region names. It is never used for headings or running text.
 
 **The Two Voices Rule.** The serif speaks only the name and section titles. Everything under a title is Geist.
 
@@ -227,7 +227,7 @@ The gesture surface turns a drag into panning with a coast, the wheel and a two-
 A drawer on `ground` with a hairline left edge, sliding from the right (300ms, none under reduced motion). It opens with focus on its sticky back bar ("Back to the sky", underlined text button); Escape and the browser Back button close it, except while a certificate dialog is open, which keeps Escape. The open region lives in the URL hash (`#about` ... `#contact`), so a link, a reload and Back all work. The About panel opens with the passport data page. Leaving the map with a panel open lands the reader on that section in Reading mode.
 
 ### Plate (signature)
-A hairline frame with crosshair corners, `surface` at 70%. Holds the passport data page and the project images. The data page carries the portrait (3:4, 224px wide), two ruled credit rows, an Arrival stamp slot and a decorative mono machine line (`P<NAME<<<...`, aria-hidden) under a hairline. It is shown in the Hero in Reading mode and at the top of the About panel in Map mode.
+A hairline frame with crosshair corners, `surface` at 70%. Holds the passport data page and the project images. The data page carries the portrait (3:4, 224px wide), two ruled credit rows, and an Arrival stamp slot. (A decorative `P<NAME<<<` line under it was removed: readers took it for a glitch.) It is shown in the Hero in Reading mode and at the top of the About panel in Map mode.
 
 ### Stamp (signature)
 An SVG circle: dashed muted ring when empty; accent double ring, the section name set around the ring in mono and the owner's initials in the centre when earned. Resting tilt is -9deg. Decorative and aria-hidden; its state is also stated in words beside it. Ten stamps: Home, six sections and three secrets (Comet, Language, Reach). In Reading mode a section stamp is earned by being near the screen centre for 5 seconds in total and then scrolling past. In Map mode a region is stamped once its panel has been open 5 seconds in total and the reader then leaves it (closes, opens another, or switches mode); the overview counts as Home. Earned ids persist in localStorage. Nothing is gated behind a stamp.

@@ -25,7 +25,7 @@ export default function Passport() {
         aria-haspopup="dialog"
         data-passport-chip
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-edge bg-void px-4 font-mono text-xs tabular-nums text-primary transition-colors hover:border-primary"
+        className="fixed right-4 bottom-4 z-30 inline-flex min-h-11 items-center gap-2 rounded-full border border-edge bg-void/95 px-4 font-mono text-xs tabular-nums text-primary backdrop-blur-sm transition-colors hover:border-primary"
       >
         {t.passport} {stamps.length}/{TOTAL}
       </button>

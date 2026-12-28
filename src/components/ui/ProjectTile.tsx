@@ -56,21 +56,29 @@ export default function ProjectTile({ project, dimmed, lead = false }: ProjectTi
       <dl className="mt-6 grid gap-x-8 gap-y-6 md:grid-cols-3">
         <div>
           <dt className={LABEL}>{t.problem}</dt>
-          <dd className="mt-2 text-sm leading-relaxed text-muted">{project.problem}</dd>
+          <dd className="mt-2 text-sm leading-relaxed text-muted md:text-justify md:hyphens-auto">
+            {project.problem}
+          </dd>
         </div>
         <div>
           <dt className={LABEL}>{t.solution}</dt>
-          <dd className="mt-2 text-sm leading-relaxed text-muted">{project.solution}</dd>
+          <dd className="mt-2 text-sm leading-relaxed text-muted md:text-justify md:hyphens-auto">
+            {project.solution}
+          </dd>
         </div>
         {project.outcome && (
           <div>
             <dt className={LABEL}>{t.outcome}</dt>
-            <dd className="mt-2 text-sm leading-relaxed text-primary">{project.outcome}</dd>
+            <dd className="mt-2 text-sm leading-relaxed text-primary md:text-justify md:hyphens-auto">
+              {project.outcome}
+            </dd>
           </div>
         )}
       </dl>
 
-      <p className="mt-6 text-sm text-primary">{project.stack.join(' · ')}</p>
+      <p className="mt-6 text-sm text-primary md:text-justify md:hyphens-auto">
+        {project.stack.join(' · ')}
+      </p>
 
       {(project.links.repo || project.links.demo) && (
         <p className="mt-2 flex flex-wrap gap-x-5">

@@ -26,7 +26,20 @@ describe.each([
   ['dark', dark],
 ])('%s palette', (_mode, palette) => {
   it('defines every token', () => {
-    for (const name of ['ground', 'surface', 'elevated', 'hair', 'ink', 'muted', 'seal', 'on-seal', 'danger']) {
+    for (const name of [
+      'ground',
+      'surface',
+      'elevated',
+      'hair',
+      'ink',
+      'muted',
+      'seal',
+      'on-seal',
+      'danger',
+      'telemetry',
+      'on-telemetry',
+      'online',
+    ]) {
       expect(palette[name], `--c-${name}`).toMatch(/^#[0-9a-f]{6}$/i);
     }
   });
@@ -41,6 +54,11 @@ describe.each([
     ['on-seal', 'seal'],
     ['danger', 'ground'],
     ['danger', 'surface'],
+    ['telemetry', 'ground'],
+    ['telemetry', 'surface'],
+    ['on-telemetry', 'telemetry'],
+    ['online', 'ground'],
+    ['online', 'surface'],
   ])('%s on %s clears 4.5:1', (fg, bg) => {
     expect(contrast(palette[fg], palette[bg])).toBeGreaterThanOrEqual(4.5);
   });

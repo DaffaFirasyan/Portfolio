@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { useView } from '@/map/ViewProvider';
+import { useExpedition } from '@/expedition/ExpeditionProvider';
 
 import { usePassport } from './PassportProvider';
 import { DWELL_MS, isStampId } from './stamps';
@@ -24,13 +24,13 @@ export function hasPassed(bottom: number, viewportHeight: number, atEnd: boolean
  */
 export function useStampOnRead<T extends HTMLElement>(id: string) {
   const { earn, has } = usePassport();
-  const { mode } = useView();
+  const { mode } = useExpedition();
   const ref = useRef<T>(null);
   const earned = has(id);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || earned || mode === 'map' || !isStampId(id)) return;
+    if (!el || earned || mode === 'expedition' || !isStampId(id)) return;
 
     let dwelled = 0;
     let since = 0;

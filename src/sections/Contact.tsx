@@ -37,7 +37,9 @@ export default function Contact() {
 
   return (
     <SectionShell {...shell}>
-      <p className="max-w-[48ch] text-lg text-muted text-pretty">{t.fastestWay}</p>
+      <p className="max-w-[48ch] text-lg text-muted text-pretty md:text-justify md:hyphens-auto">
+        {t.fastestWay}
+      </p>
 
       <a
         href={`mailto:${profile.email}`}
@@ -85,7 +87,9 @@ export default function Contact() {
         </ul>
       </div>
 
-      <p className="mt-4 max-w-[48ch] text-sm text-muted text-pretty">{t.directEmailNotice}</p>
+      <p className="mt-4 max-w-[48ch] text-sm text-muted text-pretty md:text-justify md:hyphens-auto">
+        {t.directEmailNotice}
+      </p>
 
       <div className="mt-16 border-t border-edge pt-8">
         <div className="max-w-[34rem]">

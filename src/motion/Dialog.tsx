@@ -83,7 +83,7 @@ export default function Dialog({ open, onClose, label, wide = false, children }:
       // One scroll container, on the dialog itself. Nesting a second one inside
       // gives two scrollbars that fight each other. The scrollbar is coloured
       // because the browser default is a pale bar on a near-black surface.
-      className={`m-auto max-h-[85vh] overflow-y-auto rounded-none border border-edge bg-surface p-0 text-primary [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] backdrop:bg-void/80 ${
+      className={`mc-glass mc-glass-active m-auto max-h-[85vh] overflow-y-auto rounded-2xl p-0 text-primary [scrollbar-color:var(--color-edge)_transparent] [scrollbar-width:thin] backdrop:bg-void/75 backdrop:backdrop-blur-xs ${
         wide ? 'w-[min(72rem,92vw)]' : 'w-[min(48rem,92vw)]'
       }`}
     >

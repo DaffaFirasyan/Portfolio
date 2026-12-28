@@ -3,9 +3,113 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#eef1f7" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0c1022" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#f4f7fb" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#070b14" media="(prefers-color-scheme: dark)" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+
+    <!--
+      The loading screen. It lives here, in plain HTML and CSS, because it has to
+      be on screen before any script has run: nothing is added to the bundle and
+      the first paint is already the first frame of it. The colours are copies of
+      the tokens in src/index.css (the page has no stylesheet yet); boot.test.ts
+      fails if they drift. Eleven stars come on and a thin line joins them into
+      the owner's initials, D and F, in about a second; src/boot.ts takes it down.
+    -->
+    <style>
+      #boot {
+        --boot-ground: #070b14;
+        --boot-ink: #f1f5f9;
+        --boot-accent: #f5b942;
+        --boot-edge: #26324d;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: var(--boot-ground);
+        color: var(--boot-ink);
+        transition: opacity 0.22s ease;
+      }
+      @media (prefers-color-scheme: light) {
+        #boot {
+          --boot-ground: #f4f7fb;
+          --boot-ink: #0f172a;
+          --boot-accent: #8a4b00;
+          --boot-edge: #b6c3d8;
+        }
+      }
+      #boot.boot-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #boot svg {
+        width: min(68vw, 320px);
+        height: auto;
+        overflow: visible;
+      }
+      #boot .boot-lines polyline {
+        fill: none;
+        stroke: var(--boot-ink);
+        stroke-opacity: 0.55;
+        stroke-width: 1;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-dasharray: 1;
+        stroke-dashoffset: 1;
+        animation: boot-draw 0.24s ease-out var(--d) forwards;
+      }
+      #boot .boot-stars circle {
+        fill: var(--boot-accent);
+        opacity: 0;
+        transform-box: fill-box;
+        transform-origin: center;
+        transform: scale(0.3);
+        animation: boot-star 0.16s ease-out calc(0.02s + var(--i) * 0.02s) forwards;
+      }
+      @keyframes boot-draw {
+        to {
+          stroke-dashoffset: 0;
+        }
+      }
+      @keyframes boot-star {
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      #boot .boot-sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+      }
+      #boot-skip {
+        position: absolute;
+        right: 16px;
+        bottom: 16px;
+        min-height: 44px;
+        padding: 0 16px;
+        border: 1px solid var(--boot-edge);
+        border-radius: 9999px;
+        background: transparent;
+        color: var(--boot-ink);
+        font: 500 14px/1 'Geist Variable', system-ui, sans-serif;
+        cursor: pointer;
+      }
+      #boot-skip:focus-visible {
+        outline: 2px solid var(--boot-accent);
+        outline-offset: 3px;
+      }
+      /* Someone who asked for less motion gets the page, not a film. */
+      @media (prefers-reduced-motion: reduce) {
+        #boot {
+          display: none;
+        }
+      }
+    </style>
+    <noscript><style>#boot { display: none; }</style></noscript>
 
     <!--
       The avatar is this page's largest contentful paint, and it was being
@@ -66,6 +170,67 @@
   </head>
   <body>
     <div id="root"></div>
+
+    <div id="boot" role="status">
+      <span class="boot-sr">Loading</span>
+      <svg viewBox="0 0 240 130" aria-hidden="true" focusable="false">
+        <g class="boot-lines">
+          <polyline pathLength="1" style="--d: 0.08s" points="50,30 50,60 50,90 78,88 92,60 78,32 50,30" />
+          <polyline pathLength="1" style="--d: 0.14s" points="170,30 130,30 130,60 130,90" />
+          <polyline pathLength="1" style="--d: 0.2s" points="130,60 160,60" />
+        </g>
+        <g class="boot-stars">
+          <circle style="--i: 0" cx="50" cy="30" r="2.6" />
+          <circle style="--i: 1" cx="50" cy="60" r="2.6" />
+          <circle style="--i: 2" cx="50" cy="90" r="2.6" />
+          <circle style="--i: 3" cx="78" cy="88" r="2.6" />
+          <circle style="--i: 4" cx="92" cy="60" r="2.6" />
+          <circle style="--i: 5" cx="78" cy="32" r="2.6" />
+          <circle style="--i: 6" cx="170" cy="30" r="2.6" />
+          <circle style="--i: 7" cx="130" cy="30" r="2.6" />
+          <circle style="--i: 8" cx="130" cy="60" r="2.6" />
+          <circle style="--i: 9" cx="130" cy="90" r="2.6" />
+          <circle style="--i: 10" cx="160" cy="60" r="2.6" />
+        </g>
+      </svg>
+      <button id="boot-skip" type="button">Skip</button>
+    </div>
+    <!--
+      Decides, before the first paint, whether the screen is shown at all: once per
+      browser session, never for reduced motion. While it is up the page behind it
+      is inert, so nothing can be focused under it. The skip label follows the
+      saved language (the strings cannot come from src/data: no script has run yet).
+      The timer is the way out if the bundle never arrives.
+    -->
+    <script>
+      (function () {
+        var d = document;
+        var boot = d.getElementById('boot');
+        var skip = false;
+        try {
+          skip = sessionStorage.getItem('daffa_boot') === '1';
+        } catch (e) {}
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) skip = true;
+        if (skip) {
+          boot.remove();
+          return;
+        }
+        try {
+          sessionStorage.setItem('daffa_boot', '1');
+        } catch (e) {}
+        try {
+          if (localStorage.getItem('daffa_portfolio_lang') === 'id') {
+            d.getElementById('boot-skip').textContent = 'Lewati';
+            boot.querySelector('.boot-sr').textContent = 'Memuat';
+          }
+        } catch (e) {}
+        d.getElementById('root').setAttribute('inert', '');
+        setTimeout(function () {
+          d.getElementById('root').removeAttribute('inert');
+          if (d.getElementById('boot')) d.getElementById('boot').remove();
+        }, 6000);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

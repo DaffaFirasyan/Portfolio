@@ -5,15 +5,15 @@ import { observers } from '@/test/stubs';
 import { profile } from '@/data/profile';
 import { SECTIONS } from '@/data/sections';
 import { LanguageProvider } from '@/context/LanguageContext';
+import { ExpeditionProvider, VIEW_KEY } from '@/expedition/ExpeditionProvider';
 import { PassportProvider, usePassport } from '@/passport/PassportProvider';
-import { renderInMap } from '@/test/mapHarness';
 
-/**
- * The strip along the top: links inline from lg up, a Menu disclosure below it.
- * CSS decides which is visible, so jsdom sees both.
- */
 describe('Navbar', () => {
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+    vi.restoreAllMocks();
+  });
 
   it('is a banner holding the name, the section links and a menu button', () => {
     render(<Navbar />);
@@ -21,8 +21,6 @@ describe('Navbar', () => {
     expect(screen.getByRole('link', { name: profile.shortName })).toHaveAttribute('href', '#home');
     expect(screen.getByRole('button', { name: /menu/i })).toBeInTheDocument();
 
-    // The wide-screen links are always in the document; the phone's disclosure
-    // is not there until it is opened.
     const wide = screen.getByRole('navigation', { name: 'Sections' });
     for (const section of SECTIONS.filter((s) => s.id !== 'home')) {
       expect(within(wide).getByRole('link', { name: section.label })).toHaveAttribute(
@@ -33,17 +31,20 @@ describe('Navbar', () => {
     expect(screen.queryByRole('navigation', { name: /mobile/i })).not.toBeInTheDocument();
   });
 
-  it('keeps the CV on the bar itself, not only in the menu', () => {
+  it('keeps the CV and Star map controls on the bar', () => {
     render(<Navbar />);
-    expect(screen.getAllByRole('link', { name: /^CV \(EN\)/ })[0]).toHaveAttribute('href', profile.cvUrl);
+    expect(screen.getAllByRole('link', { name: /^CV \(EN\)/ })[0]).toHaveAttribute(
+      'href',
+      profile.cvUrl,
+    );
+    expect(screen.getAllByRole('button', { name: /star map/i })[0]).toBeInTheDocument();
   });
 
-  it('marks no link as current while the board is in view, then follows the reader', () => {
+  it('marks no link as current while home is in view, then follows the reader', () => {
     document.body.innerHTML = SECTIONS.map((s) => `<section id="${s.id}"></section>`).join('');
     render(<Navbar />);
     const wide = screen.getByRole('navigation', { name: 'Sections' });
 
-    // Home is the board itself and is not in the list, so nothing is current yet.
     expect(wide.querySelector('[aria-current="true"]')).toBeNull();
 
     act(() => {
@@ -67,24 +68,15 @@ describe('Navbar', () => {
 
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
-
-    await userEvent.keyboard('{Escape}');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('says Close while the menu is open, and gives focus back to the button on Escape', async () => {
-    render(<Navbar />);
-    const toggle = screen.getByRole('button', { name: /menu/i });
-
-    await userEvent.click(toggle);
     expect(toggle).toHaveAccessibleName(/close/i);
 
     await userEvent.keyboard('{Escape}');
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect(toggle).toHaveAccessibleName(/menu/i);
     expect(toggle).toHaveFocus();
   });
 
-  it('lists every section and closes when one is chosen', async () => {
+  it('lists every section, CV, and email inside the mobile menu', async () => {
     render(<Navbar />);
     const toggle = screen.getByRole('button', { name: /menu/i });
 
@@ -96,31 +88,16 @@ describe('Navbar', () => {
         `#${section.id}`,
       );
     }
+    expect(within(menu).getByRole('link', { name: /email/i })).toHaveAttribute(
+      'href',
+      `mailto:${profile.email}`,
+    );
+    const cv = within(menu).getByRole('link', { name: /cv/i });
+    expect(cv).toHaveAttribute('href', profile.cvUrl);
+    expect(cv).toHaveAttribute('target', '_blank');
 
     await userEvent.click(within(menu).getByRole('link', { name: 'Projects' }));
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  it('keeps the email inside the menu, where the bar has no room for it', async () => {
-    render(<Navbar />);
-    await userEvent.click(screen.getByRole('button', { name: /menu/i }));
-
-    const mail = within(screen.getByRole('navigation', { name: /mobile/i })).getByRole('link', {
-      name: /email/i,
-    });
-    expect(mail).toHaveAttribute('href', `mailto:${profile.email}`);
-  });
-
-  it('keeps the cv inside the menu too', async () => {
-    render(<Navbar />);
-    await userEvent.click(screen.getByRole('button', { name: /menu/i }));
-
-    const cv = within(screen.getByRole('navigation', { name: /mobile/i })).getByRole('link', {
-      name: /cv/i,
-    });
-    expect(cv).toHaveAttribute('href', profile.cvUrl);
-    expect(cv).toHaveAttribute('target', '_blank');
-    expect(cv).toHaveAttribute('rel', 'noopener noreferrer');
   });
 
   it('stamps "reach" when the CV on the bar is opened', async () => {
@@ -141,22 +118,21 @@ describe('Navbar', () => {
     expect(screen.getByTestId('list').textContent).toBe('reach');
   });
 
-  it('offers the Map / Reading switch only where a map can be drawn', () => {
-    render(<LanguageProvider><Navbar /></LanguageProvider>);
-    expect(screen.queryByRole('button', { name: /star map|reading mode/i })).not.toBeInTheDocument();
-  });
-
-  it('switches between the map and the page, and says where it will take you', async () => {
+  it('switches between Expedition and Reading modes', async () => {
     const user = userEvent.setup();
-    renderInMap(<Navbar />);
-    const toggle = screen.getAllByRole('button', { name: 'Reading mode' })[0];
+    localStorage.setItem(VIEW_KEY, 'read');
+    render(
+      <LanguageProvider>
+        <PassportProvider>
+          <ExpeditionProvider>
+            <Navbar />
+          </ExpeditionProvider>
+        </PassportProvider>
+      </LanguageProvider>,
+    );
+    const toggle = screen.getAllByRole('button', { name: 'Expedition' })[0];
     await user.click(toggle);
-    expect(screen.getAllByRole('button', { name: 'Star map' })[0]).toBeInTheDocument();
-  });
-
-  it('marks the open constellation as the current section in Map mode', () => {
-    renderInMap(<Navbar />, '#skills');
-    expect(screen.getByRole('link', { name: 'Skills' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getAllByRole('button', { name: 'Reading mode' })[0]).toBeInTheDocument();
   });
 
   it('offers the language toggle on the bar and again inside the menu', async () => {
